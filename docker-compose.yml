@@ -1,0 +1,94 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: hospital-flow-postgres
+    environment:
+      POSTGRES_DB: hospitalflow
+      POSTGRES_USER: hospital
+      POSTGRES_PASSWORD: hospital
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hospital -d hospitalflow"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  bed-management-service:
+    build:
+      context: .
+      dockerfile: bed-management-service/Dockerfile
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/hospitalflow
+      SPRING_DATASOURCE_USERNAME: hospital
+      SPRING_DATASOURCE_PASSWORD: hospital
+      NOTIFICATION_OPS_BASE_URL: http://notification-ops-service:8084
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  patient-flow-service:
+    build:
+      context: .
+      dockerfile: patient-flow-service/Dockerfile
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/hospitalflow
+      SPRING_DATASOURCE_USERNAME: hospital
+      SPRING_DATASOURCE_PASSWORD: hospital
+      BED_MANAGEMENT_BASE_URL: http://bed-management-service:8081
+      NOTIFICATION_OPS_BASE_URL: http://notification-ops-service:8084
+    depends_on:
+      postgres:
+        condition: service_healthy
+      bed-management-service:
+        condition: service_started
+
+  capacity-prediction-service:
+    build:
+      context: .
+      dockerfile: capacity-prediction-service/Dockerfile
+    ports:
+      - "8083:8083"
+
+  notification-ops-service:
+    build:
+      context: .
+      dockerfile: notification-ops-service/Dockerfile
+    ports:
+      - "8084:8084"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/hospitalflow
+      SPRING_DATASOURCE_USERNAME: hospital
+      SPRING_DATASOURCE_PASSWORD: hospital
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  dashboard-service:
+    build:
+      context: .
+      dockerfile: dashboard-service/Dockerfile
+    ports:
+      - "8085:8085"
+    environment:
+      BED_MANAGEMENT_BASE_URL: http://bed-management-service:8081
+      PATIENT_FLOW_BASE_URL: http://patient-flow-service:8082
+      CAPACITY_PREDICTION_BASE_URL: http://capacity-prediction-service:8083
+      NOTIFICATION_OPS_BASE_URL: http://notification-ops-service:8084
+    depends_on:
+      - bed-management-service
+      - patient-flow-service
+      - capacity-prediction-service
+      - notification-ops-service
+
+volumes:
+  postgres-data:

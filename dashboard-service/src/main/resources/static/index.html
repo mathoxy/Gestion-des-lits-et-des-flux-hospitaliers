@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Flow Command Center</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="shell">
+    <header class="hero panel">
+        <div class="hero-copy">
+            <p class="eyebrow">Hospital Operations</p>
+            <h1>FlowSight Command Center</h1>
+            <p class="hero-text">
+                Coordinate admissions, bed turnover, transfers, discharge planning, and operational alerts from one live control room.
+            </p>
+            <div class="hero-actions">
+                <button id="refreshButton" class="btn btn-primary" type="button">Refresh Live Data</button>
+                <a class="btn btn-secondary" href="#workflowForms">Jump To Actions</a>
+            </div>
+        </div>
+        <div class="hero-status">
+            <div class="signal-card">
+                <span class="signal-label">System Pulse</span>
+                <strong id="signalValue">Loading</strong>
+                <span id="lastUpdated" class="muted">Fetching latest data...</span>
+            </div>
+            <div class="forecast-card">
+                <span class="signal-label">Forecast Risk</span>
+                <strong id="forecastRiskHero">-</strong>
+                <p id="forecastRecommendationHero" class="muted">No forecast yet.</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard-grid">
+        <section class="panel metrics-panel">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Live Snapshot</p>
+                    <h2>Operational KPIs</h2>
+                </div>
+                <span class="muted">Auto refresh every 30 seconds</span>
+            </div>
+            <div id="summaryCards" class="metric-grid"></div>
+        </section>
+
+        <section class="panel forecast-panel">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Capacity Outlook</p>
+                    <h2>Occupancy Forecast</h2>
+                </div>
+            </div>
+            <div class="forecast-layout">
+                <div class="forecast-ring-wrap">
+                    <div class="forecast-ring">
+                        <svg viewBox="0 0 120 120" class="ring-svg" aria-hidden="true">
+                            <circle cx="60" cy="60" r="48" class="ring-track"></circle>
+                            <circle cx="60" cy="60" r="48" class="ring-progress" id="forecastRing"></circle>
+                        </svg>
+                        <div class="ring-center">
+                            <span id="forecastPercent">0%</span>
+                            <small>predicted use</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="forecast-details">
+                    <div class="stat-row">
+                        <span>Predicted occupied beds</span>
+                        <strong id="predictedOccupiedBeds">0</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>Remaining beds</span>
+                        <strong id="remainingBeds">0</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>Risk level</span>
+                        <strong id="forecastRisk">-</strong>
+                    </div>
+                    <p id="forecastRecommendation" class="forecast-note">Waiting for forecast data.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel board-panel wide">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Bed Coordination</p>
+                    <h2>Bed Board</h2>
+                </div>
+                <div class="legend">
+                    <span class="legend-item"><i class="dot free"></i> Free</span>
+                    <span class="legend-item"><i class="dot occupied"></i> Occupied</span>
+                    <span class="legend-item"><i class="dot reserved"></i> Reserved</span>
+                    <span class="legend-item"><i class="dot cleaning"></i> Cleaning</span>
+                </div>
+            </div>
+            <div id="bedBoard" class="bed-board"></div>
+        </section>
+
+        <section class="panel table-panel wide">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Patient Trajectory</p>
+                    <h2>Patient Flow Monitor</h2>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Priority</th>
+                        <th>Ward</th>
+                        <th>Status</th>
+                        <th>Bed</th>
+                        <th>Expected Discharge</th>
+                    </tr>
+                    </thead>
+                    <tbody id="patientsTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel workflow-panel wide" id="workflowForms">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Workflow Actions</p>
+                    <h2>Command Workbench</h2>
+                </div>
+                <span class="muted">Every action updates the live boards after completion.</span>
+            </div>
+            <div class="forms-grid">
+                <form class="action-card" id="admissionForm">
+                    <h3>Create Admission</h3>
+                    <label>Patient ID<input name="patientId" required></label>
+                    <label>Hospital Number<input name="hospitalNumber" required></label>
+                    <label>Full Name<input name="fullName" required></label>
+                    <label>Priority
+                        <select name="priority" required>
+                            <option>LOW</option>
+                            <option>MEDIUM</option>
+                            <option>HIGH</option>
+                            <option>CRITICAL</option>
+                        </select>
+                    </label>
+                    <label>Origin<input name="origin" value="EMERGENCY" required></label>
+                    <label>Current Ward<input name="currentWard" value="URG" required></label>
+                    <label>Expected Discharge<input name="expectedDischargeDate" type="date"></label>
+                    <button class="btn btn-primary" type="submit">Create Patient</button>
+                </form>
+
+                <form class="action-card" id="assignBedForm">
+                    <h3>Assign Bed</h3>
+                    <label>Patient ID<input name="patientId" required></label>
+                    <label>Bed ID<input name="bedId" required></label>
+                    <label>Ward Code<input name="wardCode" value="URG"></label>
+                    <label>Bed Type<input name="bedType" value="STANDARD"></label>
+                    <button class="btn btn-primary" type="submit">Assign And Occupy</button>
+                </form>
+
+                <form class="action-card" id="transferForm">
+                    <h3>Transfer Patient</h3>
+                    <label>Patient ID<input name="patientId" required></label>
+                    <label>Target Ward<input name="targetWard" required></label>
+                    <label>Target Bed ID<input name="targetBedId"></label>
+                    <label>Bed Type<input name="bedType" value="STANDARD"></label>
+                    <button class="btn btn-primary" type="submit">Transfer</button>
+                </form>
+
+                <form class="action-card" id="dischargePlanForm">
+                    <h3>Plan Discharge</h3>
+                    <label>Patient ID<input name="patientId" required></label>
+                    <label>Planned Date<input name="plannedDate" type="date" required></label>
+                    <button class="btn btn-primary" type="submit">Plan Discharge</button>
+                </form>
+
+                <form class="action-card" id="completeDischargeForm">
+                    <h3>Complete Discharge</h3>
+                    <label>Patient ID<input name="patientId" required></label>
+                    <button class="btn btn-primary" type="submit">Finalize Discharge</button>
+                </form>
+
+                <form class="action-card" id="manualNotificationForm">
+                    <h3>Create Manual Alert</h3>
+                    <label>Type<input name="type" value="COORDINATION" required></label>
+                    <label>Priority
+                        <select name="priority" required>
+                            <option>LOW</option>
+                            <option selected>MEDIUM</option>
+                            <option>HIGH</option>
+                        </select>
+                    </label>
+                    <label>Bed ID<input name="bedId"></label>
+                    <label>Patient ID<input name="patientId"></label>
+                    <label>Message<textarea name="message" rows="4" required></textarea></label>
+                    <button class="btn btn-primary" type="submit">Open Alert</button>
+                </form>
+            </div>
+        </section>
+
+        <section class="panel alerts-panel wide">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Operations Queue</p>
+                    <h2>Alert Backlog</h2>
+                </div>
+            </div>
+            <div id="alertsList" class="alerts-list"></div>
+        </section>
+    </main>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>

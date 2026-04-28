@@ -1,0 +1,3 @@
+CREATE SCHEMA IF NOT EXISTS bed_management;
+CREATE SCHEMA IF NOT EXISTS patient_flow;
+CREATE SCHEMA IF NOT EXISTS notification_ops;

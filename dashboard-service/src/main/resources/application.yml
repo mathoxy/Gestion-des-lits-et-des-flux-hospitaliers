@@ -1,0 +1,16 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: dashboard-service
+
+services:
+  bed-management:
+    base-url: ${BED_MANAGEMENT_BASE_URL:http://localhost:8081}
+  patient-flow:
+    base-url: ${PATIENT_FLOW_BASE_URL:http://localhost:8082}
+  capacity-prediction:
+    base-url: ${CAPACITY_PREDICTION_BASE_URL:http://localhost:8083}
+  notification-ops:
+    base-url: ${NOTIFICATION_OPS_BASE_URL:http://localhost:8084}

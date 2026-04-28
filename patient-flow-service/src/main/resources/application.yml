@@ -1,0 +1,28 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: patient-flow-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/hospitalflow}
+    username: ${SPRING_DATASOURCE_USERNAME:hospital}
+    password: ${SPRING_DATASOURCE_PASSWORD:hospital}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    defer-datasource-initialization: true
+    properties:
+      hibernate:
+        default_schema: patient_flow
+        format_sql: true
+    open-in-view: false
+  sql:
+    init:
+      mode: always
+
+services:
+  bed-management:
+    base-url: ${BED_MANAGEMENT_BASE_URL:http://localhost:8081}
+  notification-ops:
+    base-url: ${NOTIFICATION_OPS_BASE_URL:http://localhost:8084}
